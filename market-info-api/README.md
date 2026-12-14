@@ -70,6 +70,10 @@ public:
 
     // Environment
     virtual bool isTestingMode();
+
+    // Market state (broker trade sessions + symbol trade mode)
+    virtual bool isMarketOpen();                 // now
+    virtual bool isMarketOpen(datetime time);    // at a server time
 };
 ```
 
@@ -81,6 +85,10 @@ MarketInfoService* market = MarketInfoServiceFactory::get();
 
 // Get current symbol and prices
 string symbol = market.getSymbol();
+
+// No order while the market is closed (rollover, weekend, ...)
+if(! market.isMarketOpen())
+   return;
 double ask    = market.getAskPrice();
 double bid    = market.getBidPrice();
 
@@ -93,7 +101,7 @@ double vol = market.normalizeVolume(0.15);
 // Check account balance
 double balance = market.getAccountBalance();
 
-// Clean up
-delete market;
+// Clean up (OnDeinit): the factory owns the instance
+MarketInfoServiceFactory::destroy();
 
 ```

@@ -203,7 +203,7 @@ public:
    //| Returns Time value for the bar of specified symbol            |
    //| with shift and timeframe                                      |
    //+---------------------------------------------------------------+
-   virtual datetime getTime(int, ENUM_TIMEFRAMES) = 0;
+   virtual datetime getTime(int shift = 0, ENUM_TIMEFRAMES timeframe = PERIOD_CURRENT) = 0;
    
    //+---------------------------------------------------------------+
    //| Returns the hour of the last known server time                |
@@ -237,9 +237,27 @@ public:
    virtual string doubleToCurrencyString(double);
    
    //+---------------------------------------------------------------+
+   //| Format a double according to the currency format              |
+   //+---------------------------------------------------------------+   
+   virtual double doubleToCurrencyFormat(double);
+   
+   //+---------------------------------------------------------------+
    //| returns true if program is run in stratefy tester             |
    //+---------------------------------------------------------------+
    virtual bool isTestingMode() = 0;  
+
+   //+---------------------------------------------------------------+
+   //| True if the market of the symbol is open at that server time: |
+   //|  trading enabled for the symbol and the time inside one of    |
+   //|  the broker's trade sessions (closed at the daily rollover,   |
+   //|  at the weekend, ...). Same on MT4 and MT5.                   |
+   //+---------------------------------------------------------------+
+   virtual bool isMarketOpen(datetime time);
+
+   //+---------------------------------------------------------------+
+   //| Same, now (TimeCurrent)                                       |
+   //+---------------------------------------------------------------+
+   virtual bool isMarketOpen();
 };
 //+------------------------------------------------------------------+
 //|                                                                  |
@@ -310,6 +328,9 @@ int MarketInfoService::getCurrencyDigits(){
 
 //+------------------------------------------------------------------+
 void MarketInfoService::setCurrencyDigits(int customDigits){
+
+   if(customDigits <= 0)
+      return;
    
    digits = customDigits;
 
@@ -334,4 +355,34 @@ string MarketInfoService::doubleToCurrencyString(double subject){
    static string digitsStr = IntegerToString(getCurrencyDigits());
    
    return StringFormat("%." + digitsStr + "f", subject);
+}
+//+------------------------------------------------------------------+   
+double MarketInfoService::doubleToCurrencyFormat(double subject){
+   
+   return NormalizeDouble(subject, getCurrencyDigits());
+}
+//+------------------------------------------------------------------+
+bool MarketInfoService::isMarketOpen(datetime time){
+
+   string symbol = getSymbol();
+   if(SymbolInfoInteger(symbol, SYMBOL_TRADE_MODE) == SYMBOL_TRADE_MODE_DISABLED)
+      return false;
+   MqlDateTime dt;
+   TimeToStruct(time, dt);
+   int now = dt.hour * 3600 + dt.min * 60 + dt.sec;
+   datetime from, to;
+   for(uint i = 0; SymbolInfoSessionTrade(symbol, (ENUM_DAY_OF_WEEK) dt.day_of_week, i, from, to); i++){
+      int start = (int) from % 86400;
+      int end = (int) to;
+      if(end <= start)              // "24:00" may come as 0
+         end = 86400;
+      if(now >= start && now < end)
+         return true;
+   }
+   return false;
+}
+//+------------------------------------------------------------------+
+bool MarketInfoService::isMarketOpen(){
+
+   return isMarketOpen(TimeCurrent());
 }

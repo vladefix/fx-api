@@ -47,6 +47,8 @@ public:
     
     static MarketInfoService* get();
 
+    static void destroy();
+
 };
 //+------------------------------------------------------------------+
 //|                                                                  |
@@ -58,17 +60,26 @@ MarketInfoServiceFactory::MarketInfoServiceFactory()  : ComponentFactory() {
 //|                                                                  |
 //+------------------------------------------------------------------+
 MarketInfoServiceFactory::~MarketInfoServiceFactory() {
-   delete marketInfoServiceInstance;
+   destroy();
 }
 //+------------------------------------------------------------------+
 MarketInfoService* MarketInfoServiceFactory::marketInfoServiceInstance = NULL; 
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
-MarketInfoService* MarketInfoServiceFactory::get(){
+MarketInfoService* MarketInfoServiceFactory::get() {
 
-   if(marketInfoServiceInstance == NULL || CheckPointer(marketInfoServiceInstance))
+   if(marketInfoServiceInstance == NULL || CheckPointer(marketInfoServiceInstance) == POINTER_INVALID)
       marketInfoServiceInstance = new PaltformMarketInfoService();
-      
+
    return marketInfoServiceInstance;
+}
+//+------------------------------------------------------------------+
+//| Deletes the instance; call it from OnDeinit                      |
+//+------------------------------------------------------------------+
+void MarketInfoServiceFactory::destroy() {
+
+   if(marketInfoServiceInstance != NULL && CheckPointer(marketInfoServiceInstance) == POINTER_DYNAMIC)
+      delete marketInfoServiceInstance;
+   marketInfoServiceInstance = NULL;
 }
