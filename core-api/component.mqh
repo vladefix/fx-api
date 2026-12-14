@@ -23,8 +23,6 @@
 #property link      "https://www.vladefix.biz"
 #property version   "1.00"
 
-#define FX_LIB_COMPONENT_NAME "vladefix-fx-lib-cmp-%s"
-
 //+------------------------------------------------------------------+
 //+ This is the very base class for all entities in the framework;   |
 //+  every object in the system is considered a Component.           |

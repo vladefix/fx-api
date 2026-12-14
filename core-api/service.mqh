@@ -23,6 +23,8 @@
 #property link      "https://www.vladefix.biz"
 #property version   "1.00"
 
+#define FX_LIB_SERVICE_PREFIX "vladefix-fx-lib-cmp-%s"
+
 #include "component.mqh"
 
 //+------------------------------------------------------------------+
@@ -58,7 +60,7 @@ public:
 };
 
 string Service::getPid(){
-   return StringFormat(FX_LIB_COMPONENT_NAME, getName());
+   return StringFormat(FX_LIB_SERVICE_PREFIX, getName());
 }
 
 void Service::refresh(){
